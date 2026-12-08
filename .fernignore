@@ -1,0 +1,3 @@
+# Kept as they are when the SDK is regenerated from the API spec
+# (atlantic-factory-api's OpenAPI sync workflow).
+.github/workflows/publish.yml
