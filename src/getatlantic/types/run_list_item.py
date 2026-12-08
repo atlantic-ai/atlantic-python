@@ -1,0 +1,86 @@
+from __future__ import annotations
+import typing
+from pydantic import Field
+from typing import Optional
+from typing import Any
+from typing import Union
+from typing import Dict
+from .utils.base_model import BaseModel
+from .run_pull_request import RunPullRequest
+
+RunListItemStatus = typing.Union[
+    typing.Literal[
+        "queued",
+        "running",
+        "succeeded",
+        "partial",
+        "failed",
+        "cancelled",
+        "duplicate",
+        "proposed",
+        "rejected",
+        "expired",
+        "nothing_to_do",
+    ],
+    typing.Any,
+]
+
+RunListItemPrOutcome = typing.Union[typing.Literal["merged", "closed"], typing.Any]
+
+RunListItemQaVerdict = typing.Union[
+    typing.Literal["pass", "fail", "inconclusive", "error", "skipped"], typing.Any
+]
+
+
+class RunListItem(BaseModel):
+    """RunListItem
+
+    :param id: id
+    :type id: str
+    :param title: title
+    :type title: str
+    :param problem_summary: problem_summary
+    :type problem_summary: str
+    :param summary: summary
+    :type summary: str
+    :param status: status
+    :type status: RunListItemStatus
+    :param stage: stage
+    :type stage: str
+    :param pr_outcome: pr_outcome
+    :type pr_outcome: RunListItemPrOutcome
+    :param qa_verdict: qa_verdict
+    :type qa_verdict: RunListItemQaVerdict
+    :param prs_by_repo: Pull requests keyed by `owner/repo`.
+    :type prs_by_repo: Dict[str, RunPullRequest]
+    :param pull_request_number: pull_request_number
+    :type pull_request_number: float
+    :param created_at: created_at
+    :type created_at: str
+    """
+
+    id: str
+    title: Optional[str]
+    problem_summary: Optional[str] = Field(
+        validation_alias="problemSummary", serialization_alias="problemSummary"
+    )
+    summary: Optional[str]
+    status: RunListItemStatus
+    stage: str
+    pr_outcome: Optional[RunListItemPrOutcome] = Field(
+        validation_alias="prOutcome", serialization_alias="prOutcome"
+    )
+    qa_verdict: Optional[RunListItemQaVerdict] = Field(
+        validation_alias="qaVerdict", serialization_alias="qaVerdict"
+    )
+    prs_by_repo: Dict[str, RunPullRequest] = Field(
+        validation_alias="prsByRepo",
+        serialization_alias="prsByRepo",
+        description="Pull requests keyed by `owner/repo`.",
+    )
+    pull_request_number: Optional[float] = Field(
+        validation_alias="pullRequestNumber", serialization_alias="pullRequestNumber"
+    )
+    created_at: str = Field(
+        validation_alias="createdAt", serialization_alias="createdAt"
+    )

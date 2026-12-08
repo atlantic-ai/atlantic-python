@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "getatlantic"
+version = "0.1.0"
+description = """The Atlantic Factory API starts runs and follows them to a reviewed pull request, talks to the agent in sessions, and manages the rules, skills and wiki an organization's runs work with.\n\n## Authentication\n\nSend your API key in the `Authorization` header, after the word `ApiKey`:\n\n```\nAuthorization: ApiKey <your key>\n```\n\nAtlantic issues API keys for an organization. A key acts as the organization's owner, on the routes in this reference only: any other route answers `403`. Most routes take the organization's id as `organizationId`; `GET /organizations` lists the organizations a key can act in.\n\n## Errors\n\nAn error is JSON with `statusCode`, `message` and `error`. `400`: the request did not validate (`message` lists every problem; fields a route does not take are refused too). `401`: the key is missing, revoked or expired. `403`: the route is not open to API keys. `404`: the resource does not exist or belongs to another organization. `429`: too many requests; wait and retry."""
+readme = "PyPI_README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.31.0",
+    "pydantic>=2.0.0,<3.0.0",
+    "httpx>=0.21.2"
+]
+
+[project.urls]
+Homepage = "https://docs.getatlantic.ai"
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
