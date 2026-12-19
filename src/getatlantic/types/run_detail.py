@@ -133,6 +133,8 @@ class RunDetail(BaseModel):
     :type created_at: str
     :param updated_at: updated_at
     :type updated_at: str
+    :param worker_recovery_id: Opaque identifier of the latest worker recovery. Null until the first recovery. Scheduled retries leave it unchanged.
+    :type worker_recovery_id: str
     :param remedy: remedy
     :type remedy: RunRemedy
     :param cost_usd: What the run was charged, in US dollars. Null when it was not charged: runs that open no pull request are not.
@@ -278,6 +280,11 @@ class RunDetail(BaseModel):
     )
     updated_at: str = Field(
         validation_alias="updatedAt", serialization_alias="updatedAt"
+    )
+    worker_recovery_id: Optional[str] = Field(
+        validation_alias="workerRecoveryId",
+        serialization_alias="workerRecoveryId",
+        description="Opaque identifier of the latest worker recovery. Null until the first recovery. Scheduled retries leave it unchanged.",
     )
     remedy: Optional[RunRemedy]
     cost_usd: Optional[float] = Field(
