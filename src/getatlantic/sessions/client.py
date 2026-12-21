@@ -18,6 +18,7 @@ from ..types import (
     StartFactorySessionDto,
     StartFactorySessionDtoAutonomy,
     StartFactorySessionDtoCapability,
+    StopFactorySessionDto,
     UpdateFactorySessionDto,
     UpdateFactorySessionDtoAutonomy,
     UpdateFactorySessionDtoCapability,
@@ -457,10 +458,12 @@ class SessionsClient(BaseService):
         target_repos: Optional[List[str]] = SENTINEL,
         capability: Optional[UpdateFactorySessionDtoCapability] = SENTINEL,
         autonomy: Optional[UpdateFactorySessionDtoAutonomy] = SENTINEL,
+        add_repos: Optional[List[str]] = SENTINEL,
+        remove_repos: Optional[List[str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Session:
         """
-        Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. Refused when a repository is not among the organization’s.
+        Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. `addRepos` and `removeRepos` change the list as it is now, keeping what another member changed meanwhile. Refused when a repository is not among the organization’s.
 
         Parameters
         ----------
@@ -475,6 +478,12 @@ class SessionsClient(BaseService):
 
         autonomy : typing.Optional[UpdateFactorySessionDtoAutonomy]
             `ask` (default): every change the agent proposes waits for a member’s approval. `auto`: changes are made at once.
+
+        add_repos : typing.Optional[typing.Sequence[str]]
+            Repositories to add to the session’s own list, kept with whatever else is on it now (another member may have changed it since you read it). Not with `targetRepos`.
+
+        remove_repos : typing.Optional[typing.Sequence[str]]
+            Repositories to take off the session’s own list; taking off the last one goes back to the organization’s selection. Not with `targetRepos`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -510,6 +519,8 @@ class SessionsClient(BaseService):
                         "target_repos": target_repos,
                         "capability": capability,
                         "autonomy": autonomy,
+                        "add_repos": add_repos,
+                        "remove_repos": remove_repos,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -556,7 +567,7 @@ class SessionsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> Session:
         """
-        Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on. Refused with `409` when the change was already decided.
+        Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on; decided while it answers, it reads the decision after that answer. Refused with `409` when the change was already decided, and with `403` on an MCP command’s card decided by anyone but the member who ran the command.
 
         Parameters
         ----------
@@ -787,7 +798,7 @@ class SessionsClient(BaseService):
         request_options: Optional[RequestOptions] = None,
     ) -> Session:
         """
-        Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Refused with `409` while the agent is still answering (wait until `working` is false, or stop it first), and when the organization’s plan allows no more work.
+        Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Sent while the agent is answering, the message waits in the thread with `status: queued` and the agent answers it as soon as the current answer ends. Refused when the organization’s plan allows no more work.
 
         Parameters
         ----------
@@ -870,15 +881,22 @@ class SessionsClient(BaseService):
 
     @cast_models
     def stop_agent(
-        self, id: str, *, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        turn_id: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> Session:
         """
-        Stops the answer the agent is writing; a notice in the thread says it was stopped. Does nothing when the agent is not answering. Runs the session started keep going.
+        Stops the answer the agent is writing; a notice in the thread says who stopped it. Messages that waited for it stay in the thread, read with the next message. Does nothing when the agent is not answering. Pass the `turnId` you read: when that answer has ended and a newer one is running, nothing is stopped and the request is refused with `409`. Runs the session started keep going.
 
         Parameters
         ----------
         id : str
             The session.
+
+        turn_id : typing.Optional[str]
+            The answer to stop, the session’s `turnId` as you last read it. When that answer has ended and a newer one is running, nothing is stopped and the request is refused with `409`. Absent stops whatever is running.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -906,6 +924,12 @@ class SessionsClient(BaseService):
             self._stop_agent_config, request_options
         )
 
+        request_body = StopFactorySessionDto(
+            **dict[str, Any](
+                {k: v for k, v in {"turn_id": turn_id}.items() if v is not SENTINEL}
+            )
+        )
+        Validator(StopFactorySessionDto).validate(request_body, "request_body")
         serialized_request = (
             Serializer(
                 f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/sessions/{{id}}/stop",
@@ -919,6 +943,7 @@ class SessionsClient(BaseService):
             .add_error(429, Error)
             .serialize()
             .set_method("POST")
+            .set_body(request_body)
         )
 
         response, status, _ = self.send_request(serialized_request)
@@ -1135,7 +1160,7 @@ class SessionsClient(BaseService):
         client.sessions.start_uploading_file(
             organization_id="3065843a-ead4-4cbe-924c-c8ebbaaf55ee",
             name="name",
-            bytes=515506957.3,
+            bytes=121285964.38,
         )
         """
 
@@ -1259,6 +1284,8 @@ class RawSessionsClient:
         target_repos: Optional[List[str]] = SENTINEL,
         capability: Optional[UpdateFactorySessionDtoCapability] = SENTINEL,
         autonomy: Optional[UpdateFactorySessionDtoAutonomy] = SENTINEL,
+        add_repos: Optional[List[str]] = SENTINEL,
+        remove_repos: Optional[List[str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Session]:
         data = SessionsClient.change_session(
@@ -1271,6 +1298,8 @@ class RawSessionsClient:
                         "target_repos": target_repos,
                         "capability": capability,
                         "autonomy": autonomy,
+                        "add_repos": add_repos,
+                        "remove_repos": remove_repos,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -1343,10 +1372,19 @@ class RawSessionsClient:
         return HttpResponse(data=data, response=self._client._last_response)
 
     def stop_agent(
-        self, id: str, *, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        turn_id: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Session]:
         data = SessionsClient.stop_agent(
-            self._client, id, request_options=request_options
+            self._client,
+            id,
+            **dict[str, Any](
+                {k: v for k, v in {"turn_id": turn_id}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
@@ -1604,10 +1642,12 @@ class AsyncSessionsClient(SessionsClient):
         target_repos: Optional[List[str]] = SENTINEL,
         capability: Optional[UpdateFactorySessionDtoCapability] = SENTINEL,
         autonomy: Optional[UpdateFactorySessionDtoAutonomy] = SENTINEL,
+        add_repos: Optional[List[str]] = SENTINEL,
+        remove_repos: Optional[List[str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Session]:  # type: ignore[override]
         """
-        Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. Refused when a repository is not among the organization’s.
+        Changes the session’s `autonomy`, its `capability`, or the repositories its runs may change. Fields left out stay as they are; an empty `targetRepos` goes back to the organization’s own selection. `addRepos` and `removeRepos` change the list as it is now, keeping what another member changed meanwhile. Refused when a repository is not among the organization’s.
 
         Parameters
         ----------
@@ -1622,6 +1662,12 @@ class AsyncSessionsClient(SessionsClient):
 
         autonomy : typing.Optional[UpdateFactorySessionDtoAutonomy]
             `ask` (default): every change the agent proposes waits for a member’s approval. `auto`: changes are made at once.
+
+        add_repos : typing.Optional[typing.Sequence[str]]
+            Repositories to add to the session’s own list, kept with whatever else is on it now (another member may have changed it since you read it). Not with `targetRepos`.
+
+        remove_repos : typing.Optional[typing.Sequence[str]]
+            Repositories to take off the session’s own list; taking off the last one goes back to the organization’s selection. Not with `targetRepos`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1659,6 +1705,8 @@ class AsyncSessionsClient(SessionsClient):
                         "target_repos": target_repos,
                         "capability": capability,
                         "autonomy": autonomy,
+                        "add_repos": add_repos,
+                        "remove_repos": remove_repos,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -1675,7 +1723,7 @@ class AsyncSessionsClient(SessionsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Session]:  # type: ignore[override]
         """
-        Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on. Refused with `409` when the change was already decided.
+        Decides an `approval` entry the agent added under `autonomy: ask`. `approve` makes the change at once, as the member the key acts for, and records what it did in the entry’s `output` (or `status: failed` and why); `decline` leaves it undone. Once no other change waits for a decision, the agent carries on; decided while it answers, it reads the decision after that answer. Refused with `409` when the change was already decided, and with `403` on an MCP command’s card decided by anyone but the member who ran the command.
 
         Parameters
         ----------
@@ -1858,7 +1906,7 @@ class AsyncSessionsClient(SessionsClient):
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Session]:  # type: ignore[override]
         """
-        Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Refused with `409` while the agent is still answering (wait until `working` is false, or stop it first), and when the organization’s plan allows no more work.
+        Adds a message to the thread; the agent starts answering it at once. Follow the answer with `GET /sessions/{id}/live`. Sent while the agent is answering, the message waits in the thread with `status: queued` and the agent answers it as soon as the current answer ends. Refused when the organization’s plan allows no more work.
 
         Parameters
         ----------
@@ -1913,15 +1961,22 @@ class AsyncSessionsClient(SessionsClient):
         )
 
     def stop_agent(
-        self, id: str, *, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        turn_id: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[Session]:  # type: ignore[override]
         """
-        Stops the answer the agent is writing; a notice in the thread says it was stopped. Does nothing when the agent is not answering. Runs the session started keep going.
+        Stops the answer the agent is writing; a notice in the thread says who stopped it. Messages that waited for it stay in the thread, read with the next message. Does nothing when the agent is not answering. Pass the `turnId` you read: when that answer has ended and a newer one is running, nothing is stopped and the request is refused with `409`. Runs the session started keep going.
 
         Parameters
         ----------
         id : str
             The session.
+
+        turn_id : typing.Optional[str]
+            The answer to stop, the session’s `turnId` as you last read it. When that answer has ended and a newer one is running, nothing is stopped and the request is refused with `409`. Absent stops whatever is running.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1950,7 +2005,13 @@ class AsyncSessionsClient(SessionsClient):
 
         asyncio.run(main())
         """
-        return to_async(super().stop_agent)(id, request_options=request_options)
+        return to_async(super().stop_agent)(
+            id,
+            **dict[str, Any](
+                {k: v for k, v in {"turn_id": turn_id}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
+        )
 
     def upload_image_for_message(
         self,
@@ -2104,7 +2165,7 @@ class AsyncSessionsClient(SessionsClient):
             await client.sessions.start_uploading_file(
                 organization_id="3065843a-ead4-4cbe-924c-c8ebbaaf55ee",
                 name="name",
-                bytes=515506957.3,
+                bytes=121285964.38,
             )
 
 
@@ -2195,6 +2256,8 @@ class AsyncRawSessionsClient:
         target_repos: Optional[List[str]] = SENTINEL,
         capability: Optional[UpdateFactorySessionDtoCapability] = SENTINEL,
         autonomy: Optional[UpdateFactorySessionDtoAutonomy] = SENTINEL,
+        add_repos: Optional[List[str]] = SENTINEL,
+        remove_repos: Optional[List[str]] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Session]:
         data = await AsyncSessionsClient.change_session(
@@ -2207,6 +2270,8 @@ class AsyncRawSessionsClient:
                         "target_repos": target_repos,
                         "capability": capability,
                         "autonomy": autonomy,
+                        "add_repos": add_repos,
+                        "remove_repos": remove_repos,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2279,10 +2344,19 @@ class AsyncRawSessionsClient:
         return HttpResponse(data=data, response=self._client._last_response)
 
     async def stop_agent(
-        self, id: str, *, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        turn_id: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[Session]:
         data = await AsyncSessionsClient.stop_agent(
-            self._client, id, request_options=request_options
+            self._client,
+            id,
+            **dict[str, Any](
+                {k: v for k, v in {"turn_id": turn_id}.items() if v is not SENTINEL}
+            ),
+            request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
 

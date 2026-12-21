@@ -35,6 +35,8 @@ class Session(BaseModel):
     :type autonomy: SessionAutonomy
     :param working: The agent is answering right now.
     :type working: bool
+    :param turn_id: The answer being written now, while `working`; null otherwise. Name it when you stop the agent, so that a newer answer someone else started is not stopped instead.
+    :type turn_id: str
     :param pending_approvals: Changes waiting for a member’s approval.
     :type pending_approvals: float
     :param created_by_user_id: created_by_user_id
@@ -72,6 +74,11 @@ class Session(BaseModel):
         description="`ask`: every change the agent proposes waits for a member’s approval. `auto`: changes are made at once."
     )
     working: bool = Field(description="The agent is answering right now.")
+    turn_id: Optional[str] = Field(
+        validation_alias="turnId",
+        serialization_alias="turnId",
+        description="The answer being written now, while `working`; null otherwise. Name it when you stop the agent, so that a newer answer someone else started is not stopped instead.",
+    )
     pending_approvals: float = Field(
         validation_alias="pendingApprovals",
         serialization_alias="pendingApprovals",

@@ -223,6 +223,7 @@ The SDK includes several models that represent the data structures used in API r
 | DecideFactorySessionApprovalDto  |             |
 | SessionAttachmentLink            |             |
 | SendFactorySessionMessageDto     |             |
+| StopFactorySessionDto            |             |
 | UploadImageForMessageRequest     |             |
 | SessionAttachment                |             |
 | BeginFactorySessionAttachmentDto |             |

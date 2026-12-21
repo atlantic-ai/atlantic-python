@@ -725,7 +725,7 @@ client = Atlantic(
 client.sessions.start_uploading_file(
     organization_id="3065843a-ead4-4cbe-924c-c8ebbaaf55ee",
     name="name",
-    bytes=515506957.3,
+    bytes=121285964.38,
 )
 ```
 
@@ -967,7 +967,7 @@ client = Atlantic(
 client.skills.enable_or_pause_installed_skill(
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     organization_id="78805e1a-c00c-4051-bc3c-0a93c4a3b2c5",
-    enabled=False,
+    enabled=True,
 )
 ```
 
@@ -1088,7 +1088,7 @@ client.wiki.list_wiki_entries(
     ids=[
         "9e87fed6-5634-4f62-b06c-f71f2c14463f"
     ],
-    min_confidence=0.26,
+    min_confidence=0.68,
 )
 ```
 
@@ -1272,7 +1272,7 @@ client = Atlantic(
 client.wiki.list_repository_wikis(
     organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     include_hidden=True,
-    refresh=False,
+    refresh=True,
 )
 ```
 
@@ -1327,7 +1327,7 @@ client = Atlantic(
 )
 client.wiki.generate_repository_wiki(
     organization_id="26760b72-ab32-40ef-bbb2-65de3b5a8a5d",
-    repository="XzV576Z/fiw1ahx",
+    repository="M-1wAUP/QNgm4u",
 )
 ```
 
@@ -1372,7 +1372,7 @@ client = Atlantic(
 )
 client.repositories.list_repositories(
     organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    refresh=False,
+    refresh=True,
 )
 ```
 

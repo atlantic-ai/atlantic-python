@@ -15,7 +15,9 @@ SessionEventKind = typing.Union[
 ]
 
 SessionEventStatus = typing.Union[
-    typing.Literal["running", "done", "failed", "pending", "approved", "declined"],
+    typing.Literal[
+        "running", "done", "failed", "pending", "approved", "declined", "queued"
+    ],
     typing.Any,
 ]
 
@@ -35,7 +37,7 @@ class SessionEvent(BaseModel):
     :type tool: str
     :param input: For `tool` and `approval`: what the action was called with.
     :type input: Dict[str, Any]
-    :param status: For `tool`: `running`, `done` or `failed`. For `approval`: `pending` until a member decides, then `approved` or `declined`; `failed` when the approved change could not be made.
+    :param status: For `tool`: `running`, `done` or `failed`. For `approval`: `pending` until a member decides, then `approved` or `declined`; `failed` when the approved change could not be made. For `user` and `notice`: `queued` while it waits for the agent, which was answering when it was written; the agent reads it as soon as that answer ends, and the status is then null.
     :type status: SessionEventStatus
     :param output: For `tool` and `approval`: what the action did.
     :type output: str
@@ -45,6 +47,10 @@ class SessionEvent(BaseModel):
     :type author_user_id: str
     :param author_name: That member’s name, or their email address without one.
     :type author_name: str
+    :param approver_user_id: On a pending `approval` of an MCP command: the one member who may decide it, the member who ran the command. Null otherwise.
+    :type approver_user_id: str
+    :param approver_name: That member’s name, or their email address without one.
+    :type approver_name: str
     :param attachments: Files a member’s message carries, in the order attached.
     :type attachments: List[SessionAttachment]
     :param created_at: created_at
@@ -68,7 +74,7 @@ class SessionEvent(BaseModel):
         description="For `tool` and `approval`: what the action was called with."
     )
     status: Optional[SessionEventStatus] = Field(
-        description="For `tool`: `running`, `done` or `failed`. For `approval`: `pending` until a member decides, then `approved` or `declined`; `failed` when the approved change could not be made."
+        description="For `tool`: `running`, `done` or `failed`. For `approval`: `pending` until a member decides, then `approved` or `declined`; `failed` when the approved change could not be made. For `user` and `notice`: `queued` while it waits for the agent, which was answering when it was written; the agent reads it as soon as that answer ends, and the status is then null."
     )
     output: Optional[str] = Field(
         description="For `tool` and `approval`: what the action did."
@@ -86,6 +92,16 @@ class SessionEvent(BaseModel):
     author_name: Optional[str] = Field(
         validation_alias="authorName",
         serialization_alias="authorName",
+        description="That member’s name, or their email address without one.",
+    )
+    approver_user_id: Optional[str] = Field(
+        validation_alias="approverUserId",
+        serialization_alias="approverUserId",
+        description="On a pending `approval` of an MCP command: the one member who may decide it, the member who ran the command. Null otherwise.",
+    )
+    approver_name: Optional[str] = Field(
+        validation_alias="approverName",
+        serialization_alias="approverName",
         description="That member’s name, or their email address without one.",
     )
     attachments: List[SessionAttachment] = Field(

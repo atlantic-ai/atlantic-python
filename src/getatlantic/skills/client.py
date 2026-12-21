@@ -505,7 +505,7 @@ class SkillsClient(BaseService):
         client.skills.enable_or_pause_installed_skill(
             id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             organization_id="78805e1a-c00c-4051-bc3c-0a93c4a3b2c5",
-            enabled=False,
+            enabled=True,
         )
         """
 
@@ -1266,7 +1266,7 @@ class AsyncSkillsClient(SkillsClient):
             await client.skills.enable_or_pause_installed_skill(
                 id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 organization_id="78805e1a-c00c-4051-bc3c-0a93c4a3b2c5",
-                enabled=False,
+                enabled=True,
             )
 
 

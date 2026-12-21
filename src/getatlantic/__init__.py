@@ -65,6 +65,7 @@ if TYPE_CHECKING:
         DecideFactorySessionApprovalDtoDecision as DecideFactorySessionApprovalDtoDecision,
         SessionAttachmentLink as SessionAttachmentLink,
         SendFactorySessionMessageDto as SendFactorySessionMessageDto,
+        StopFactorySessionDto as StopFactorySessionDto,
         UploadImageForMessageRequest as UploadImageForMessageRequest,
         SessionAttachment as SessionAttachment,
         BeginFactorySessionAttachmentDto as BeginFactorySessionAttachmentDto,

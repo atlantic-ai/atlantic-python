@@ -181,6 +181,7 @@
     "src/getatlantic/types/run_counts.py",
     "src/getatlantic/types/session_attachment_link.py",
     "src/getatlantic/types/send_factory_session_message_dto.py",
+    "src/getatlantic/types/stop_factory_session_dto.py",
     "src/getatlantic/types/upload_image_for_message_request.py",
     "src/getatlantic/types/session_attachment.py",
     "src/getatlantic/types/begin_factory_session_attachment_dto.py",
