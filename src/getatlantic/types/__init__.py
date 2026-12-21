@@ -87,6 +87,7 @@ if typing.TYPE_CHECKING:
     from .send_factory_session_message_dto import (
         SendFactorySessionMessageDto as SendFactorySessionMessageDto,
     )
+    from .stop_factory_session_dto import StopFactorySessionDto as StopFactorySessionDto
     from .upload_image_for_message_request import (
         UploadImageForMessageRequest as UploadImageForMessageRequest,
     )
@@ -350,6 +351,7 @@ _MODEL_TO_MODULE = {
     "DecideFactorySessionApprovalDtoDecision": "decide_factory_session_approval_dto",
     "SessionAttachmentLink": "session_attachment_link",
     "SendFactorySessionMessageDto": "send_factory_session_message_dto",
+    "StopFactorySessionDto": "stop_factory_session_dto",
     "UploadImageForMessageRequest": "upload_image_for_message_request",
     "SessionAttachment": "session_attachment",
     "BeginFactorySessionAttachmentDto": "begin_factory_session_attachment_dto",
@@ -491,6 +493,7 @@ _REBUILD_NAMES = frozenset(
         "DecideFactorySessionApprovalDto",
         "SessionAttachmentLink",
         "SendFactorySessionMessageDto",
+        "StopFactorySessionDto",
         "UploadImageForMessageRequest",
         "SessionAttachment",
         "BeginFactorySessionAttachmentDto",
