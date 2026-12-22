@@ -19,6 +19,8 @@ if typing.TYPE_CHECKING:
         RunListItemStatus as RunListItemStatus,
         RunListItemPrOutcome as RunListItemPrOutcome,
         RunListItemQaVerdict as RunListItemQaVerdict,
+        RunListItemVisibility as RunListItemVisibility,
+        RunListItemOrgAccess as RunListItemOrgAccess,
     )
     from .start_run_dto import (
         StartRunDto as StartRunDto,
@@ -334,6 +336,8 @@ _MODEL_TO_MODULE = {
     "RunListItemStatus": "run_list_item",
     "RunListItemPrOutcome": "run_list_item",
     "RunListItemQaVerdict": "run_list_item",
+    "RunListItemVisibility": "run_list_item",
+    "RunListItemOrgAccess": "run_list_item",
     "StartRunDto": "start_run_dto",
     "StartRunDtoCapability": "start_run_dto",
     "Run": "run",

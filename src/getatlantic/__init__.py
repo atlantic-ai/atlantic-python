@@ -17,6 +17,8 @@ if TYPE_CHECKING:
         RunListItemStatus as RunListItemStatus,
         RunListItemPrOutcome as RunListItemPrOutcome,
         RunListItemQaVerdict as RunListItemQaVerdict,
+        RunListItemVisibility as RunListItemVisibility,
+        RunListItemOrgAccess as RunListItemOrgAccess,
         StartRunDto as StartRunDto,
         StartRunDtoCapability as StartRunDtoCapability,
         Run as Run,
