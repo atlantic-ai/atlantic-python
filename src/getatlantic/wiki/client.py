@@ -255,7 +255,7 @@ class WikiClient(BaseService):
             ids=[
                 "9e87fed6-5634-4f62-b06c-f71f2c14463f"
             ],
-            min_confidence=0.68,
+            min_confidence=0.41,
         )
         """
 
@@ -806,8 +806,8 @@ class WikiClient(BaseService):
         )
         client.wiki.list_repository_wikis(
             organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            include_hidden=True,
-            refresh=True,
+            include_hidden=False,
+            refresh=False,
         )
         """
 
@@ -962,7 +962,7 @@ class WikiClient(BaseService):
         )
         client.wiki.generate_repository_wiki(
             organization_id="26760b72-ab32-40ef-bbb2-65de3b5a8a5d",
-            repository="M-1wAUP/QNgm4u",
+            repository="AUPeQNgm4/_B.JvQM1",
         )
         """
 
@@ -1335,7 +1335,7 @@ class AsyncWikiClient(WikiClient):
                 ids=[
                     "9e87fed6-5634-4f62-b06c-f71f2c14463f"
                 ],
-                min_confidence=0.68,
+                min_confidence=0.41,
             )
 
 
@@ -1725,8 +1725,8 @@ class AsyncWikiClient(WikiClient):
         async def main() -> None:
             await client.wiki.list_repository_wikis(
                 organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                include_hidden=True,
-                refresh=True,
+                include_hidden=False,
+                refresh=False,
             )
 
 
@@ -1837,7 +1837,7 @@ class AsyncWikiClient(WikiClient):
         async def main() -> None:
             await client.wiki.generate_repository_wiki(
                 organization_id="26760b72-ab32-40ef-bbb2-65de3b5a8a5d",
-                repository="M-1wAUP/QNgm4u",
+                repository="AUPeQNgm4/_B.JvQM1",
             )
 
 

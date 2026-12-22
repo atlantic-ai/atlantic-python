@@ -61,6 +61,12 @@ RunDetailMobileQaVerdict = typing.Union[
     typing.Literal["pass", "fail", "error", "skipped"], typing.Any
 ]
 
+RunDetailVisibility = typing.Union[
+    typing.Literal["private", "groups", "org"], typing.Any
+]
+
+RunDetailOrgAccess = typing.Union[typing.Literal["view", "edit"], typing.Any]
+
 
 class RunDetail(BaseModel):
     """RunDetail
@@ -129,6 +135,10 @@ class RunDetail(BaseModel):
     :type started_at: str
     :param finished_at: finished_at
     :type finished_at: str
+    :param visibility: Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /runs/{id}/access`).
+    :type visibility: RunDetailVisibility
+    :param org_access: What the organization may do with an `org` run.
+    :type org_access: RunDetailOrgAccess
     :param created_at: created_at
     :type created_at: str
     :param updated_at: updated_at
@@ -145,6 +155,8 @@ class RunDetail(BaseModel):
     :type rerun_of: str
     :param pushed_branches: Branches the run pushed, so the work of a run that failed is still reachable.
     :type pushed_branches: List[RunPushedBranch]
+    :param can_edit: Whether you may act on the run: rerun, cancel, ask for fixes, boot or share its preview.
+    :type can_edit: bool
     """
 
     id: str
@@ -275,6 +287,14 @@ class RunDetail(BaseModel):
     finished_at: Optional[str] = Field(
         validation_alias="finishedAt", serialization_alias="finishedAt"
     )
+    visibility: RunDetailVisibility = Field(
+        description="Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /runs/{id}/access`)."
+    )
+    org_access: RunDetailOrgAccess = Field(
+        validation_alias="orgAccess",
+        serialization_alias="orgAccess",
+        description="What the organization may do with an `org` run.",
+    )
     created_at: str = Field(
         validation_alias="createdAt", serialization_alias="createdAt"
     )
@@ -302,4 +322,9 @@ class RunDetail(BaseModel):
         validation_alias="pushedBranches",
         serialization_alias="pushedBranches",
         description="Branches the run pushed, so the work of a run that failed is still reachable.",
+    )
+    can_edit: bool = Field(
+        validation_alias="canEdit",
+        serialization_alias="canEdit",
+        description="Whether you may act on the run: rerun, cancel, ask for fixes, boot or share its preview.",
     )

@@ -204,6 +204,9 @@ The SDK includes several models that represent the data structures used in API r
 | StartRunDto                      |             |
 | Run                              |             |
 | RunDetail                        |             |
+| WorkAccess                       |             |
+| UpdateFactoryWorkAccessDto       |             |
+| ReplaceFactoryWorkGrantsDto      |             |
 | RunFileDiff                      |             |
 | PreviewAccess                    |             |
 | PreviewShare                     |             |
@@ -262,6 +265,8 @@ The SDK includes several models that represent the data structures used in API r
 | RunTrigger                       |             |
 | RunRemedy                        |             |
 | RunPushedBranch                  |             |
+| WorkAccessGrant                  |             |
+| FactoryWorkGrantDto              |             |
 | RunDiffHunk                      |             |
 | RunQaScenario                    |             |
 | RunQaEvidence                    |             |

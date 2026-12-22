@@ -59,6 +59,10 @@ RunMobileQaVerdict = typing.Union[
     typing.Literal["pass", "fail", "error", "skipped"], typing.Any
 ]
 
+RunVisibility = typing.Union[typing.Literal["private", "groups", "org"], typing.Any]
+
+RunOrgAccess = typing.Union[typing.Literal["view", "edit"], typing.Any]
+
 
 class Run(BaseModel):
     """Run
@@ -127,6 +131,10 @@ class Run(BaseModel):
     :type started_at: str
     :param finished_at: finished_at
     :type finished_at: str
+    :param visibility: Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /runs/{id}/access`).
+    :type visibility: RunVisibility
+    :param org_access: What the organization may do with an `org` run.
+    :type org_access: RunOrgAccess
     :param created_at: created_at
     :type created_at: str
     :param updated_at: updated_at
@@ -260,6 +268,14 @@ class Run(BaseModel):
     )
     finished_at: Optional[str] = Field(
         validation_alias="finishedAt", serialization_alias="finishedAt"
+    )
+    visibility: RunVisibility = Field(
+        description="Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /runs/{id}/access`)."
+    )
+    org_access: RunOrgAccess = Field(
+        validation_alias="orgAccess",
+        serialization_alias="orgAccess",
+        description="What the organization may do with an `org` run.",
     )
     created_at: str = Field(
         validation_alias="createdAt", serialization_alias="createdAt"

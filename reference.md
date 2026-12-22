@@ -87,6 +87,88 @@ client.runs.get_run(
 
 </details>
 
+<details><summary><code>client.runs.get_who_sees_run(...)</code></summary>
+
+`GET /runs/{id}/access`
+
+Get who sees a run
+
+#### 🔌 Usage
+
+```python
+from getatlantic import Atlantic
+
+client = Atlantic(
+    api_key="YOUR_API_KEY",
+)
+client.runs.get_who_sees_run(
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `id` (required)
+
+</details>
+
+<details><summary><code>client.runs.change_who_sees_run(...)</code></summary>
+
+`PATCH /runs/{id}/access`
+
+Change who sees a run
+
+#### 🔌 Usage
+
+```python
+from getatlantic import Atlantic
+
+client = Atlantic(
+    api_key="YOUR_API_KEY",
+)
+client.runs.change_who_sees_run(
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `id` (required)
+
+</details>
+
+<details><summary><code>client.runs.share_run(...)</code></summary>
+
+`PUT /runs/{id}/access/grants`
+
+Share a run
+
+#### 🔌 Usage
+
+```python
+from getatlantic import Atlantic
+
+client = Atlantic(
+    api_key="YOUR_API_KEY",
+)
+client.runs.share_run(
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    grants=[
+        {
+            "principal_type": "user",
+            "principal_id": "ebdf685e-db96-4a74-bee8-0961be0479ac",
+            "access": "view"
+        }
+    ],
+)
+```
+
+**Parameters:**
+
+- `id` (required)
+
+</details>
+
 <details><summary><code>client.runs.cancel_run(...)</code></summary>
 
 `POST /runs/{id}/cancel`
@@ -438,7 +520,7 @@ client = Atlantic(
 client.sessions.list_sessions(
     organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     cursor="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    limit=0.98,
+    limit=5.04,
 )
 ```
 
@@ -513,6 +595,88 @@ client = Atlantic(
 )
 client.sessions.change_session(
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `id` (required)
+
+</details>
+
+<details><summary><code>client.sessions.get_who_sees_session(...)</code></summary>
+
+`GET /sessions/{id}/access`
+
+Get who sees a session
+
+#### 🔌 Usage
+
+```python
+from getatlantic import Atlantic
+
+client = Atlantic(
+    api_key="YOUR_API_KEY",
+)
+client.sessions.get_who_sees_session(
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `id` (required)
+
+</details>
+
+<details><summary><code>client.sessions.change_who_sees_session(...)</code></summary>
+
+`PATCH /sessions/{id}/access`
+
+Change who sees a session
+
+#### 🔌 Usage
+
+```python
+from getatlantic import Atlantic
+
+client = Atlantic(
+    api_key="YOUR_API_KEY",
+)
+client.sessions.change_who_sees_session(
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+)
+```
+
+**Parameters:**
+
+- `id` (required)
+
+</details>
+
+<details><summary><code>client.sessions.share_session(...)</code></summary>
+
+`PUT /sessions/{id}/access/grants`
+
+Share a session
+
+#### 🔌 Usage
+
+```python
+from getatlantic import Atlantic
+
+client = Atlantic(
+    api_key="YOUR_API_KEY",
+)
+client.sessions.share_session(
+    id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    grants=[
+        {
+            "principal_type": "user",
+            "principal_id": "ebdf685e-db96-4a74-bee8-0961be0479ac",
+            "access": "view"
+        }
+    ],
 )
 ```
 
@@ -725,7 +889,7 @@ client = Atlantic(
 client.sessions.start_uploading_file(
     organization_id="3065843a-ead4-4cbe-924c-c8ebbaaf55ee",
     name="name",
-    bytes=121285964.38,
+    bytes=475960395.89,
 )
 ```
 
@@ -967,7 +1131,7 @@ client = Atlantic(
 client.skills.enable_or_pause_installed_skill(
     id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
     organization_id="78805e1a-c00c-4051-bc3c-0a93c4a3b2c5",
-    enabled=True,
+    enabled=False,
 )
 ```
 
@@ -1088,7 +1252,7 @@ client.wiki.list_wiki_entries(
     ids=[
         "9e87fed6-5634-4f62-b06c-f71f2c14463f"
     ],
-    min_confidence=0.68,
+    min_confidence=0.41,
 )
 ```
 
@@ -1271,8 +1435,8 @@ client = Atlantic(
 )
 client.wiki.list_repository_wikis(
     organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    include_hidden=True,
-    refresh=True,
+    include_hidden=False,
+    refresh=False,
 )
 ```
 
@@ -1327,7 +1491,7 @@ client = Atlantic(
 )
 client.wiki.generate_repository_wiki(
     organization_id="26760b72-ab32-40ef-bbb2-65de3b5a8a5d",
-    repository="M-1wAUP/QNgm4u",
+    repository="AUPeQNgm4/_B.JvQM1",
 )
 ```
 
@@ -1372,7 +1536,7 @@ client = Atlantic(
 )
 client.repositories.list_repositories(
     organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-    refresh=True,
+    refresh=False,
 )
 ```
 

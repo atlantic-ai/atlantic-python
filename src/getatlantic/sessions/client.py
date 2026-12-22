@@ -9,6 +9,8 @@ from ..types import (
     DecideFactorySessionApprovalDto,
     DecideFactorySessionApprovalDtoDecision,
     Error,
+    FactoryWorkGrantDto,
+    ReplaceFactoryWorkGrantsDto,
     SendFactorySessionMessageDto,
     Session,
     SessionAttachment,
@@ -22,7 +24,11 @@ from ..types import (
     UpdateFactorySessionDto,
     UpdateFactorySessionDtoAutonomy,
     UpdateFactorySessionDtoCapability,
+    UpdateFactoryWorkAccessDto,
+    UpdateFactoryWorkAccessDtoOrgAccess,
+    UpdateFactoryWorkAccessDtoVisibility,
     UploadImageForMessageRequest,
+    WorkAccess,
 )
 from ..net.transport.serializer import Serializer
 from ..net.transport.response import deserialize_sse_event
@@ -53,6 +59,9 @@ class SessionsClient(BaseService):
         self._start_session_config: SdkConfig = {}
         self._get_session_config: SdkConfig = {}
         self._change_session_config: SdkConfig = {}
+        self._get_who_sees_session_config: SdkConfig = {}
+        self._change_who_sees_session_config: SdkConfig = {}
+        self._share_session_config: SdkConfig = {}
         self._approve_or_decline_proposed_change_config: SdkConfig = {}
         self._get_download_link_for_file_config: SdkConfig = {}
         self._follow_agents_answer_config: SdkConfig = {}
@@ -100,6 +109,36 @@ class SessionsClient(BaseService):
         :return: The service instance for method chaining.
         """
         self._change_session_config = config
+        return self
+
+    def set_get_who_sees_session_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for get_who_sees_session.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._get_who_sees_session_config = config
+        return self
+
+    def set_change_who_sees_session_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for change_who_sees_session.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._change_who_sees_session_config = config
+        return self
+
+    def set_share_session_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for share_session.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._share_session_config = config
         return self
 
     def set_approve_or_decline_proposed_change_config(self, config: SdkConfig):
@@ -232,7 +271,7 @@ class SessionsClient(BaseService):
         client.sessions.list_sessions(
             organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
             cursor="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            limit=0.98,
+            limit=5.04,
         )
         """
 
@@ -553,6 +592,249 @@ class SessionsClient(BaseService):
                     Session.model_validate(response)
                     if should_validate_response(resolved_config)
                     else construct_lenient(Session, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def get_who_sees_session(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> WorkAccess:
+        """
+        The session’s visibility, what the organization may do with it, and every member and group it is shared with.
+
+        Parameters
+        ----------
+        id : str
+            The session.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the session.
+
+        Examples
+        --------
+        from getatlantic import Atlantic
+
+        client = Atlantic(
+            api_key="YOUR_API_KEY",
+        )
+        client.sessions.get_who_sees_session(
+            id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(id, "id")
+
+        resolved_config = self._get_resolved_config(
+            self._get_who_sees_session_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/sessions/{{id}}/access",
+                [self.get_api_key(resolved_config)],
+                resolved_config,
+            )
+            .add_path("id", id)
+            .add_error(400, Error)
+            .add_error(401, Error)
+            .add_error(404, Error)
+            .add_error(429, Error)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, _ = self.send_request(serialized_request)
+        return _typing_cast(
+            WorkAccess,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    WorkAccess.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(WorkAccess, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def change_who_sees_session(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> WorkAccess:
+        """
+        Changes the session’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The session.
+
+        visibility : typing.Optional[UpdateFactoryWorkAccessDtoVisibility]
+            `org`: everyone in the organization sees it. `private`: only its creator and the people and groups it is shared with. `groups`: the same, meant for sharing with groups.
+
+        org_access : typing.Optional[UpdateFactoryWorkAccessDtoOrgAccess]
+            What the organization may do while the visibility is `org`: `edit` (act on it) or `view` (only read it).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the session now.
+
+        Examples
+        --------
+        from getatlantic import Atlantic
+
+        client = Atlantic(
+            api_key="YOUR_API_KEY",
+        )
+        client.sessions.change_who_sees_session(
+            id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(id, "id")
+
+        resolved_config = self._get_resolved_config(
+            self._change_who_sees_session_config, request_options
+        )
+
+        request_body = UpdateFactoryWorkAccessDto(
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            )
+        )
+        Validator(UpdateFactoryWorkAccessDto).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/sessions/{{id}}/access",
+                [self.get_api_key(resolved_config)],
+                resolved_config,
+            )
+            .add_path("id", id)
+            .add_error(400, Error)
+            .add_error(401, Error)
+            .add_error(404, Error)
+            .add_error(429, Error)
+            .serialize()
+            .set_method("PATCH")
+            .set_body(request_body)
+        )
+
+        response, status, _ = self.send_request(serialized_request)
+        return _typing_cast(
+            WorkAccess,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    WorkAccess.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(WorkAccess, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def share_session(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> WorkAccess:
+        """
+        Replaces every member and group the session is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The session.
+
+        grants : typing.Sequence[FactoryWorkGrantDto]
+            Every member and group it is shared with; anyone left out loses access. An empty list removes every share.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the session now.
+
+        Examples
+        --------
+        from getatlantic import Atlantic
+
+        client = Atlantic(
+            api_key="YOUR_API_KEY",
+        )
+        client.sessions.share_session(
+            id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            grants=[
+                {
+                    "principal_type": "user",
+                    "principal_id": "ebdf685e-db96-4a74-bee8-0961be0479ac",
+                    "access": "view"
+                }
+            ],
+        )
+        """
+
+        Validator(str).validate(id, "id")
+
+        resolved_config = self._get_resolved_config(
+            self._share_session_config, request_options
+        )
+
+        request_body = ReplaceFactoryWorkGrantsDto(grants=grants)
+        Validator(ReplaceFactoryWorkGrantsDto).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/sessions/{{id}}/access/grants",
+                [self.get_api_key(resolved_config)],
+                resolved_config,
+            )
+            .add_path("id", id)
+            .add_error(400, Error)
+            .add_error(401, Error)
+            .add_error(404, Error)
+            .add_error(429, Error)
+            .serialize()
+            .set_method("PUT")
+            .set_body(request_body)
+        )
+
+        response, status, _ = self.send_request(serialized_request)
+        return _typing_cast(
+            WorkAccess,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    WorkAccess.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(WorkAccess, response)
                 )
             ),
         )
@@ -1160,7 +1442,7 @@ class SessionsClient(BaseService):
         client.sessions.start_uploading_file(
             organization_id="3065843a-ead4-4cbe-924c-c8ebbaaf55ee",
             name="name",
-            bytes=121285964.38,
+            bytes=475960395.89,
         )
         """
 
@@ -1305,6 +1587,51 @@ class RawSessionsClient:
                 }
             ),
             request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def get_who_sees_session(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[WorkAccess]:
+        data = SessionsClient.get_who_sees_session(
+            self._client, id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def change_who_sees_session(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = SessionsClient.change_who_sees_session(
+            self._client,
+            id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def share_session(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = SessionsClient.share_session(
+            self._client, id, grants=grants, request_options=request_options
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
@@ -1495,7 +1822,7 @@ class AsyncSessionsClient(SessionsClient):
             await client.sessions.list_sessions(
                 organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
                 cursor="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                limit=0.98,
+                limit=5.04,
             )
 
 
@@ -1712,6 +2039,168 @@ class AsyncSessionsClient(SessionsClient):
                 }
             ),
             request_options=request_options,
+        )
+
+    def get_who_sees_session(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> Awaitable[WorkAccess]:  # type: ignore[override]
+        """
+        The session’s visibility, what the organization may do with it, and every member and group it is shared with.
+
+        Parameters
+        ----------
+        id : str
+            The session.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the session.
+
+        Examples
+        --------
+        import asyncio
+
+        from getatlantic import AsyncAtlantic
+
+        client = AsyncAtlantic(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.sessions.get_who_sees_session(
+                id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().get_who_sees_session)(
+            id, request_options=request_options
+        )
+
+    def change_who_sees_session(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[WorkAccess]:  # type: ignore[override]
+        """
+        Changes the session’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The session.
+
+        visibility : typing.Optional[UpdateFactoryWorkAccessDtoVisibility]
+            `org`: everyone in the organization sees it. `private`: only its creator and the people and groups it is shared with. `groups`: the same, meant for sharing with groups.
+
+        org_access : typing.Optional[UpdateFactoryWorkAccessDtoOrgAccess]
+            What the organization may do while the visibility is `org`: `edit` (act on it) or `view` (only read it).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the session now.
+
+        Examples
+        --------
+        import asyncio
+
+        from getatlantic import AsyncAtlantic
+
+        client = AsyncAtlantic(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.sessions.change_who_sees_session(
+                id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().change_who_sees_session)(
+            id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def share_session(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[WorkAccess]:  # type: ignore[override]
+        """
+        Replaces every member and group the session is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The session.
+
+        grants : typing.Sequence[FactoryWorkGrantDto]
+            Every member and group it is shared with; anyone left out loses access. An empty list removes every share.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the session now.
+
+        Examples
+        --------
+        import asyncio
+
+        from getatlantic import AsyncAtlantic
+
+        client = AsyncAtlantic(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.sessions.share_session(
+                id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                grants=[
+                    {
+                        "principal_type": "user",
+                        "principal_id": "ebdf685e-db96-4a74-bee8-0961be0479ac",
+                        "access": "view"
+                    }
+                ],
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().share_session)(
+            id, grants=grants, request_options=request_options
         )
 
     def approve_or_decline_proposed_change(
@@ -2165,7 +2654,7 @@ class AsyncSessionsClient(SessionsClient):
             await client.sessions.start_uploading_file(
                 organization_id="3065843a-ead4-4cbe-924c-c8ebbaaf55ee",
                 name="name",
-                bytes=121285964.38,
+                bytes=475960395.89,
             )
 
 
@@ -2277,6 +2766,51 @@ class AsyncRawSessionsClient:
                 }
             ),
             request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def get_who_sees_session(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[WorkAccess]:
+        data = await AsyncSessionsClient.get_who_sees_session(
+            self._client, id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def change_who_sees_session(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = await AsyncSessionsClient.change_who_sees_session(
+            self._client,
+            id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def share_session(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = await AsyncSessionsClient.share_session(
+            self._client, id, grants=grants, request_options=request_options
         )
         return HttpResponse(data=data, response=self._client._last_response)
 
