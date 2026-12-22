@@ -31,6 +31,12 @@ RunListItemQaVerdict = typing.Union[
     typing.Literal["pass", "fail", "inconclusive", "error", "skipped"], typing.Any
 ]
 
+RunListItemVisibility = typing.Union[
+    typing.Literal["private", "groups", "org"], typing.Any
+]
+
+RunListItemOrgAccess = typing.Union[typing.Literal["view", "edit"], typing.Any]
+
 
 class RunListItem(BaseModel):
     """RunListItem
@@ -57,6 +63,10 @@ class RunListItem(BaseModel):
     :type pull_request_number: float
     :param created_at: created_at
     :type created_at: str
+    :param visibility: Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with.
+    :type visibility: RunListItemVisibility
+    :param org_access: What the organization may do with an `org` run.
+    :type org_access: RunListItemOrgAccess
     """
 
     id: str
@@ -83,4 +93,12 @@ class RunListItem(BaseModel):
     )
     created_at: str = Field(
         validation_alias="createdAt", serialization_alias="createdAt"
+    )
+    visibility: RunListItemVisibility = Field(
+        description="Who sees the run: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with."
+    )
+    org_access: RunListItemOrgAccess = Field(
+        validation_alias="orgAccess",
+        serialization_alias="orgAccess",
+        description="What the organization may do with an `org` run.",
     )
