@@ -11,6 +11,10 @@ from .session_run import SessionRun
 from .session_pull_request import SessionPullRequest
 from .session_machine_status import SessionMachineStatus
 
+SessionVisibility = typing.Union[typing.Literal["private", "groups", "org"], typing.Any]
+
+SessionOrgAccess = typing.Union[typing.Literal["view", "edit"], typing.Any]
+
 SessionCapability = typing.Union[
     typing.Literal["auto", "low", "medium", "high", "max"], typing.Any
 ]
@@ -27,6 +31,10 @@ class Session(BaseModel):
     :type organization_id: str
     :param title: The first line of the first message.
     :type title: str
+    :param visibility: Who sees the session: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /sessions/{id}/access`).
+    :type visibility: SessionVisibility
+    :param org_access: What the organization may do in an `org` session: `edit` (send, decide, stop) or only `view`.
+    :type org_access: SessionOrgAccess
     :param target_repos: Repositories, each `owner/repo`, the session’s runs may change. Null uses the organization’s own selection.
     :type target_repos: List[str]
     :param capability: The capability tier the session’s runs start at, or `auto`. Null follows the organization’s preset.
@@ -47,6 +55,8 @@ class Session(BaseModel):
     :type created_at: str
     :param updated_at: The last activity: lists are ordered by it, newest first.
     :type updated_at: str
+    :param can_edit: Whether you may act in the session: send messages, decide approvals, stop it.
+    :type can_edit: bool
     :param events: The thread, oldest first.
     :type events: List[SessionEvent]
     :param runs: Every run the session started or acted on, oldest first.
@@ -62,6 +72,14 @@ class Session(BaseModel):
         validation_alias="organizationId", serialization_alias="organizationId"
     )
     title: str = Field(description="The first line of the first message.")
+    visibility: SessionVisibility = Field(
+        description="Who sees the session: `org` is everyone in the organization; `private` and `groups` are its creator and whoever it is shared with (`GET /sessions/{id}/access`)."
+    )
+    org_access: SessionOrgAccess = Field(
+        validation_alias="orgAccess",
+        serialization_alias="orgAccess",
+        description="What the organization may do in an `org` session: `edit` (send, decide, stop) or only `view`.",
+    )
     target_repos: Optional[List[str]] = Field(
         validation_alias="targetRepos",
         serialization_alias="targetRepos",
@@ -99,6 +117,11 @@ class Session(BaseModel):
         validation_alias="updatedAt",
         serialization_alias="updatedAt",
         description="The last activity: lists are ordered by it, newest first.",
+    )
+    can_edit: bool = Field(
+        validation_alias="canEdit",
+        serialization_alias="canEdit",
+        description="Whether you may act in the session: send messages, decide approvals, stop it.",
     )
     events: List[SessionEvent] = Field(description="The thread, oldest first.")
     runs: List[SessionRun] = Field(

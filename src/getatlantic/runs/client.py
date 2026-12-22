@@ -6,10 +6,12 @@ from ..types.utils.cast_models import cast_models
 from ..types.utils.base_model import construct_lenient
 from ..types import (
     Error,
+    FactoryWorkGrantDto,
     PreviewAccess,
     PreviewShare,
     PreviewShareRevoked,
     QaLoginReceipt,
+    ReplaceFactoryWorkGrantsDto,
     RequestFixesDto,
     RerunRunDto,
     RerunRunDtoCapability,
@@ -25,6 +27,10 @@ from ..types import (
     StartRunDtoCapability,
     StartRunTaskDto,
     SubmitQaLoginDto,
+    UpdateFactoryWorkAccessDto,
+    UpdateFactoryWorkAccessDtoOrgAccess,
+    UpdateFactoryWorkAccessDtoVisibility,
+    WorkAccess,
 )
 from ..net.transport.serializer import Serializer
 from ..net.transport.http_response import HttpResponse
@@ -51,6 +57,9 @@ class RunsClient(BaseService):
         self._list_runs_config: SdkConfig = {}
         self._start_run_config: SdkConfig = {}
         self._get_run_config: SdkConfig = {}
+        self._get_who_sees_run_config: SdkConfig = {}
+        self._change_who_sees_run_config: SdkConfig = {}
+        self._share_run_config: SdkConfig = {}
         self._cancel_run_config: SdkConfig = {}
         self._get_runs_code_changes_config: SdkConfig = {}
         self._get_sign_in_link_to_runs_preview_config: SdkConfig = {}
@@ -93,6 +102,36 @@ class RunsClient(BaseService):
         :return: The service instance for method chaining.
         """
         self._get_run_config = config
+        return self
+
+    def set_get_who_sees_run_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for get_who_sees_run.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._get_who_sees_run_config = config
+        return self
+
+    def set_change_who_sees_run_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for change_who_sees_run.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._change_who_sees_run_config = config
+        return self
+
+    def set_share_run_config(self, config: SdkConfig):
+        """
+        Sets method-level configuration for share_run.
+
+        :param SdkConfig config: Configuration dictionary to override service-level defaults.
+        :return: The service instance for method chaining.
+        """
+        self._share_run_config = config
         return self
 
     def set_cancel_run_config(self, config: SdkConfig):
@@ -506,6 +545,249 @@ class RunsClient(BaseService):
                     RunDetail.model_validate(response)
                     if should_validate_response(resolved_config)
                     else construct_lenient(RunDetail, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def get_who_sees_run(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> WorkAccess:
+        """
+        The run’s visibility, what the organization may do with it, and every member and group it is shared with.
+
+        Parameters
+        ----------
+        id : str
+            The run id.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the run.
+
+        Examples
+        --------
+        from getatlantic import Atlantic
+
+        client = Atlantic(
+            api_key="YOUR_API_KEY",
+        )
+        client.runs.get_who_sees_run(
+            id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(id, "id")
+
+        resolved_config = self._get_resolved_config(
+            self._get_who_sees_run_config, request_options
+        )
+
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/runs/{{id}}/access",
+                [self.get_api_key(resolved_config)],
+                resolved_config,
+            )
+            .add_path("id", id)
+            .add_error(400, Error)
+            .add_error(401, Error)
+            .add_error(404, Error)
+            .add_error(429, Error)
+            .serialize()
+            .set_method("GET")
+        )
+
+        response, status, _ = self.send_request(serialized_request)
+        return _typing_cast(
+            WorkAccess,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    WorkAccess.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(WorkAccess, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def change_who_sees_run(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> WorkAccess:
+        """
+        Changes the run’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The run id.
+
+        visibility : typing.Optional[UpdateFactoryWorkAccessDtoVisibility]
+            `org`: everyone in the organization sees it. `private`: only its creator and the people and groups it is shared with. `groups`: the same, meant for sharing with groups.
+
+        org_access : typing.Optional[UpdateFactoryWorkAccessDtoOrgAccess]
+            What the organization may do while the visibility is `org`: `edit` (act on it) or `view` (only read it).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the run now.
+
+        Examples
+        --------
+        from getatlantic import Atlantic
+
+        client = Atlantic(
+            api_key="YOUR_API_KEY",
+        )
+        client.runs.change_who_sees_run(
+            id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+        )
+        """
+
+        Validator(str).validate(id, "id")
+
+        resolved_config = self._get_resolved_config(
+            self._change_who_sees_run_config, request_options
+        )
+
+        request_body = UpdateFactoryWorkAccessDto(
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            )
+        )
+        Validator(UpdateFactoryWorkAccessDto).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/runs/{{id}}/access",
+                [self.get_api_key(resolved_config)],
+                resolved_config,
+            )
+            .add_path("id", id)
+            .add_error(400, Error)
+            .add_error(401, Error)
+            .add_error(404, Error)
+            .add_error(429, Error)
+            .serialize()
+            .set_method("PATCH")
+            .set_body(request_body)
+        )
+
+        response, status, _ = self.send_request(serialized_request)
+        return _typing_cast(
+            WorkAccess,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    WorkAccess.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(WorkAccess, response)
+                )
+            ),
+        )
+
+    @cast_models
+    def share_run(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> WorkAccess:
+        """
+        Replaces every member and group the run is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The run id.
+
+        grants : typing.Sequence[FactoryWorkGrantDto]
+            Every member and group it is shared with; anyone left out loses access. An empty list removes every share.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the run now.
+
+        Examples
+        --------
+        from getatlantic import Atlantic
+
+        client = Atlantic(
+            api_key="YOUR_API_KEY",
+        )
+        client.runs.share_run(
+            id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            grants=[
+                {
+                    "principal_type": "user",
+                    "principal_id": "ebdf685e-db96-4a74-bee8-0961be0479ac",
+                    "access": "view"
+                }
+            ],
+        )
+        """
+
+        Validator(str).validate(id, "id")
+
+        resolved_config = self._get_resolved_config(
+            self._share_run_config, request_options
+        )
+
+        request_body = ReplaceFactoryWorkGrantsDto(grants=grants)
+        Validator(ReplaceFactoryWorkGrantsDto).validate(request_body, "request_body")
+        serialized_request = (
+            Serializer(
+                f"{self._resolve_base_url(resolved_config) or AtlanticEnvironment.DEFAULT.url}/runs/{{id}}/access/grants",
+                [self.get_api_key(resolved_config)],
+                resolved_config,
+            )
+            .add_path("id", id)
+            .add_error(400, Error)
+            .add_error(401, Error)
+            .add_error(404, Error)
+            .add_error(429, Error)
+            .serialize()
+            .set_method("PUT")
+            .set_body(request_body)
+        )
+
+        response, status, _ = self.send_request(serialized_request)
+        return _typing_cast(
+            WorkAccess,
+            (
+                None
+                if response in (b"", "")
+                else (
+                    WorkAccess.model_validate(response)
+                    if should_validate_response(resolved_config)
+                    else construct_lenient(WorkAccess, response)
                 )
             ),
         )
@@ -1538,6 +1820,51 @@ class RawRunsClient:
         data = RunsClient.get_run(self._client, id, request_options=request_options)
         return HttpResponse(data=data, response=self._client._last_response)
 
+    def get_who_sees_run(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[WorkAccess]:
+        data = RunsClient.get_who_sees_run(
+            self._client, id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def change_who_sees_run(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = RunsClient.change_who_sees_run(
+            self._client,
+            id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    def share_run(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = RunsClient.share_run(
+            self._client, id, grants=grants, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
     def cancel_run(
         self, id: str, *, request_options: Optional[RequestOptions] = None
     ) -> HttpResponse[Run]:
@@ -1906,6 +2233,166 @@ class AsyncRunsClient(RunsClient):
         asyncio.run(main())
         """
         return to_async(super().get_run)(id, request_options=request_options)
+
+    def get_who_sees_run(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> Awaitable[WorkAccess]:  # type: ignore[override]
+        """
+        The run’s visibility, what the organization may do with it, and every member and group it is shared with.
+
+        Parameters
+        ----------
+        id : str
+            The run id.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the run.
+
+        Examples
+        --------
+        import asyncio
+
+        from getatlantic import AsyncAtlantic
+
+        client = AsyncAtlantic(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.runs.get_who_sees_run(
+                id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().get_who_sees_run)(id, request_options=request_options)
+
+    def change_who_sees_run(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[WorkAccess]:  # type: ignore[override]
+        """
+        Changes the run’s `visibility` or `orgAccess`; fields left out stay as they are. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The run id.
+
+        visibility : typing.Optional[UpdateFactoryWorkAccessDtoVisibility]
+            `org`: everyone in the organization sees it. `private`: only its creator and the people and groups it is shared with. `groups`: the same, meant for sharing with groups.
+
+        org_access : typing.Optional[UpdateFactoryWorkAccessDtoOrgAccess]
+            What the organization may do while the visibility is `org`: `edit` (act on it) or `view` (only read it).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the run now.
+
+        Examples
+        --------
+        import asyncio
+
+        from getatlantic import AsyncAtlantic
+
+        client = AsyncAtlantic(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.runs.change_who_sees_run(
+                id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().change_who_sees_run)(
+            id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+
+    def share_run(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> Awaitable[WorkAccess]:  # type: ignore[override]
+        """
+        Replaces every member and group the run is shared with. Each must belong to the organization. Its creator may change it, and so may someone whose role lets them act on everyone’s items of this kind; once the organization locks sharing, only someone who may change its settings can. Answers `404` where the organization has sharing turned off.
+
+        Parameters
+        ----------
+        id : str
+            The run id.
+
+        grants : typing.Sequence[FactoryWorkGrantDto]
+            Every member and group it is shared with; anyone left out loses access. An empty list removes every share.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WorkAccess
+            Who sees the run now.
+
+        Examples
+        --------
+        import asyncio
+
+        from getatlantic import AsyncAtlantic
+
+        client = AsyncAtlantic(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.runs.share_run(
+                id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                grants=[
+                    {
+                        "principal_type": "user",
+                        "principal_id": "ebdf685e-db96-4a74-bee8-0961be0479ac",
+                        "access": "view"
+                    }
+                ],
+            )
+
+
+        asyncio.run(main())
+        """
+        return to_async(super().share_run)(
+            id, grants=grants, request_options=request_options
+        )
 
     def cancel_run(
         self, id: str, *, request_options: Optional[RequestOptions] = None
@@ -2587,6 +3074,51 @@ class AsyncRawRunsClient:
     ) -> HttpResponse[RunDetail]:
         data = await AsyncRunsClient.get_run(
             self._client, id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def get_who_sees_run(
+        self, id: str, *, request_options: Optional[RequestOptions] = None
+    ) -> HttpResponse[WorkAccess]:
+        data = await AsyncRunsClient.get_who_sees_run(
+            self._client, id, request_options=request_options
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def change_who_sees_run(
+        self,
+        id: str,
+        *,
+        visibility: Optional[UpdateFactoryWorkAccessDtoVisibility] = SENTINEL,
+        org_access: Optional[UpdateFactoryWorkAccessDtoOrgAccess] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = await AsyncRunsClient.change_who_sees_run(
+            self._client,
+            id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {
+                        "visibility": visibility,
+                        "org_access": org_access,
+                    }.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
+        )
+        return HttpResponse(data=data, response=self._client._last_response)
+
+    async def share_run(
+        self,
+        id: str,
+        *,
+        grants: List[FactoryWorkGrantDto],
+        request_options: Optional[RequestOptions] = None,
+    ) -> HttpResponse[WorkAccess]:
+        data = await AsyncRunsClient.share_run(
+            self._client, id, grants=grants, request_options=request_options
         )
         return HttpResponse(data=data, response=self._client._last_response)
 

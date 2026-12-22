@@ -84,7 +84,7 @@ class RepositoriesClient(BaseService):
         )
         client.repositories.list_repositories(
             organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-            refresh=True,
+            refresh=False,
         )
         """
 
@@ -210,7 +210,7 @@ class AsyncRepositoriesClient(RepositoriesClient):
         async def main() -> None:
             await client.repositories.list_repositories(
                 organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
-                refresh=True,
+                refresh=False,
             )
 
 

@@ -33,6 +33,8 @@ if typing.TYPE_CHECKING:
         RunQaVerdict as RunQaVerdict,
         QaCoverageVerdict as QaCoverageVerdict,
         RunMobileQaVerdict as RunMobileQaVerdict,
+        RunVisibility as RunVisibility,
+        RunOrgAccess as RunOrgAccess,
     )
     from .run_detail import (
         RunDetail as RunDetail,
@@ -43,6 +45,21 @@ if typing.TYPE_CHECKING:
         RunDetailQaVerdict as RunDetailQaVerdict,
         RunDetailQaCoverageVerdict as RunDetailQaCoverageVerdict,
         RunDetailMobileQaVerdict as RunDetailMobileQaVerdict,
+        RunDetailVisibility as RunDetailVisibility,
+        RunDetailOrgAccess as RunDetailOrgAccess,
+    )
+    from .work_access import (
+        WorkAccess as WorkAccess,
+        WorkAccessVisibility as WorkAccessVisibility,
+        WorkAccessOrgAccess as WorkAccessOrgAccess,
+    )
+    from .update_factory_work_access_dto import (
+        UpdateFactoryWorkAccessDto as UpdateFactoryWorkAccessDto,
+        UpdateFactoryWorkAccessDtoVisibility as UpdateFactoryWorkAccessDtoVisibility,
+        UpdateFactoryWorkAccessDtoOrgAccess as UpdateFactoryWorkAccessDtoOrgAccess,
+    )
+    from .replace_factory_work_grants_dto import (
+        ReplaceFactoryWorkGrantsDto as ReplaceFactoryWorkGrantsDto,
     )
     from .run_file_diff import RunFileDiff as RunFileDiff
     from .preview_access import PreviewAccess as PreviewAccess
@@ -61,6 +78,8 @@ if typing.TYPE_CHECKING:
     from .run_counts import RunCounts as RunCounts
     from .session_summary import (
         SessionSummary as SessionSummary,
+        SessionSummaryVisibility as SessionSummaryVisibility,
+        SessionSummaryOrgAccess as SessionSummaryOrgAccess,
         SessionSummaryCapability as SessionSummaryCapability,
         SessionSummaryAutonomy as SessionSummaryAutonomy,
     )
@@ -71,6 +90,8 @@ if typing.TYPE_CHECKING:
     )
     from .session import (
         Session as Session,
+        SessionVisibility as SessionVisibility,
+        SessionOrgAccess as SessionOrgAccess,
         SessionCapability as SessionCapability,
         SessionAutonomy as SessionAutonomy,
     )
@@ -178,6 +199,16 @@ if typing.TYPE_CHECKING:
     from .run_trigger import RunTrigger as RunTrigger
     from .run_remedy import RunRemedy as RunRemedy, RunRemedyOwner as RunRemedyOwner
     from .run_pushed_branch import RunPushedBranch as RunPushedBranch
+    from .work_access_grant import (
+        WorkAccessGrant as WorkAccessGrant,
+        WorkAccessGrantPrincipalType as WorkAccessGrantPrincipalType,
+        WorkAccessGrantAccess as WorkAccessGrantAccess,
+    )
+    from .factory_work_grant_dto import (
+        FactoryWorkGrantDto as FactoryWorkGrantDto,
+        FactoryWorkGrantDtoPrincipalType as FactoryWorkGrantDtoPrincipalType,
+        FactoryWorkGrantDtoAccess as FactoryWorkGrantDtoAccess,
+    )
     from .run_diff_hunk import RunDiffHunk as RunDiffHunk
     from .run_qa_scenario import (
         RunQaScenario as RunQaScenario,
@@ -313,6 +344,8 @@ _MODEL_TO_MODULE = {
     "RunQaVerdict": "run",
     "QaCoverageVerdict": "run",
     "RunMobileQaVerdict": "run",
+    "RunVisibility": "run",
+    "RunOrgAccess": "run",
     "RunDetail": "run_detail",
     "RunDetailStatus": "run_detail",
     "RunDetailCapability": "run_detail",
@@ -321,6 +354,15 @@ _MODEL_TO_MODULE = {
     "RunDetailQaVerdict": "run_detail",
     "RunDetailQaCoverageVerdict": "run_detail",
     "RunDetailMobileQaVerdict": "run_detail",
+    "RunDetailVisibility": "run_detail",
+    "RunDetailOrgAccess": "run_detail",
+    "WorkAccess": "work_access",
+    "WorkAccessVisibility": "work_access",
+    "WorkAccessOrgAccess": "work_access",
+    "UpdateFactoryWorkAccessDto": "update_factory_work_access_dto",
+    "UpdateFactoryWorkAccessDtoVisibility": "update_factory_work_access_dto",
+    "UpdateFactoryWorkAccessDtoOrgAccess": "update_factory_work_access_dto",
+    "ReplaceFactoryWorkGrantsDto": "replace_factory_work_grants_dto",
     "RunFileDiff": "run_file_diff",
     "PreviewAccess": "preview_access",
     "PreviewShare": "preview_share",
@@ -336,12 +378,16 @@ _MODEL_TO_MODULE = {
     "RunTimelineEvent": "run_timeline_event",
     "RunCounts": "run_counts",
     "SessionSummary": "session_summary",
+    "SessionSummaryVisibility": "session_summary",
+    "SessionSummaryOrgAccess": "session_summary",
     "SessionSummaryCapability": "session_summary",
     "SessionSummaryAutonomy": "session_summary",
     "StartFactorySessionDto": "start_factory_session_dto",
     "StartFactorySessionDtoCapability": "start_factory_session_dto",
     "StartFactorySessionDtoAutonomy": "start_factory_session_dto",
     "Session": "session",
+    "SessionVisibility": "session",
+    "SessionOrgAccess": "session",
     "SessionCapability": "session",
     "SessionAutonomy": "session",
     "UpdateFactorySessionDto": "update_factory_session_dto",
@@ -403,6 +449,12 @@ _MODEL_TO_MODULE = {
     "RunRemedy": "run_remedy",
     "RunRemedyOwner": "run_remedy",
     "RunPushedBranch": "run_pushed_branch",
+    "WorkAccessGrant": "work_access_grant",
+    "WorkAccessGrantPrincipalType": "work_access_grant",
+    "WorkAccessGrantAccess": "work_access_grant",
+    "FactoryWorkGrantDto": "factory_work_grant_dto",
+    "FactoryWorkGrantDtoPrincipalType": "factory_work_grant_dto",
+    "FactoryWorkGrantDtoAccess": "factory_work_grant_dto",
     "RunDiffHunk": "run_diff_hunk",
     "RunQaScenario": "run_qa_scenario",
     "RunQaScenarioSuite": "run_qa_scenario",
@@ -474,6 +526,9 @@ _REBUILD_NAMES = frozenset(
         "StartRunDto",
         "Run",
         "RunDetail",
+        "WorkAccess",
+        "UpdateFactoryWorkAccessDto",
+        "ReplaceFactoryWorkGrantsDto",
         "RunFileDiff",
         "PreviewAccess",
         "PreviewShare",
@@ -526,6 +581,8 @@ _REBUILD_NAMES = frozenset(
         "RunTrigger",
         "RunRemedy",
         "RunPushedBranch",
+        "WorkAccessGrant",
+        "FactoryWorkGrantDto",
         "RunDiffHunk",
         "RunQaScenario",
         "RunQaEvidence",
