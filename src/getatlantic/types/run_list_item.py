@@ -1,5 +1,6 @@
 from __future__ import annotations
 import typing
+from typing import List
 from pydantic import Field
 from typing import Optional
 from typing import Any
@@ -41,6 +42,10 @@ RunListItemOrgAccess = typing.Union[typing.Literal["view", "edit"], typing.Any]
 class RunListItem(BaseModel):
     """RunListItem
 
+    :param target_repos: Single target when unambiguous, otherwise empty.
+    :type target_repos: List[str]
+    :param determined_repos: Repositories selected by routing, when available.
+    :type determined_repos: List[str]
     :param id: id
     :type id: str
     :param title: title
@@ -69,6 +74,16 @@ class RunListItem(BaseModel):
     :type org_access: RunListItemOrgAccess
     """
 
+    target_repos: List[str] = Field(
+        validation_alias="targetRepos",
+        serialization_alias="targetRepos",
+        description="Single target when unambiguous, otherwise empty.",
+    )
+    determined_repos: Optional[List[str]] = Field(
+        validation_alias="determinedRepos",
+        serialization_alias="determinedRepos",
+        description="Repositories selected by routing, when available.",
+    )
     id: str
     title: Optional[str]
     problem_summary: Optional[str] = Field(
