@@ -22,6 +22,8 @@ client.runs.list_runs(
     limit=8.08,
     outcome="merged,closed",
     except_outcome="cancelled,nothing_to_do",
+    repository="repository",
+    search="search",
 )
 ```
 
@@ -32,6 +34,8 @@ client.runs.list_runs(
 - `limit`
 - `outcome`
 - `except_outcome`
+- `repository`
+- `search`
 
 </details>
 
@@ -492,12 +496,16 @@ client = Atlantic(
 )
 client.runs.count_runs(
     organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+    repository="repository",
+    search="search",
 )
 ```
 
 **Parameters:**
 
 - `organization_id` (required)
+- `repository`
+- `search`
 
 </details>
 

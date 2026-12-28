@@ -282,6 +282,8 @@ class RunsClient(BaseService):
         limit: Optional[float] = SENTINEL,
         outcome: Optional[str] = SENTINEL,
         except_outcome: Optional[str] = SENTINEL,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> List[RunListItem]:
         """
@@ -304,6 +306,12 @@ class RunsClient(BaseService):
         except_outcome : typing.Optional[str]
             Only runs with none of these outcomes, comma-separated (at most 20).
 
+        repository : typing.Optional[str]
+            Exact owner/repo from PRs, routing or a single target.
+
+        search : typing.Optional[str]
+            Literal text in a run title or summary.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -325,6 +333,8 @@ class RunsClient(BaseService):
             limit=8.08,
             outcome="merged,closed",
             except_outcome="cancelled,nothing_to_do",
+            repository="repository",
+            search="search",
         )
         """
 
@@ -333,6 +343,8 @@ class RunsClient(BaseService):
         Validator(float).is_optional().validate(limit, "limit")
         Validator(str).is_optional().validate(outcome, "outcome")
         Validator(str).is_optional().validate(except_outcome, "except_outcome")
+        Validator(str).is_optional().validate(repository, "repository")
+        Validator(str).is_optional().validate(search, "search")
 
         resolved_config = self._get_resolved_config(
             self._list_runs_config, request_options
@@ -349,6 +361,8 @@ class RunsClient(BaseService):
             .add_query("limit", limit)
             .add_query("outcome", outcome)
             .add_query("exceptOutcome", except_outcome)
+            .add_query("repository", repository)
+            .add_query("search", search)
             .add_error(400, Error)
             .add_error(401, Error)
             .add_error(429, Error)
@@ -1676,7 +1690,12 @@ class RunsClient(BaseService):
 
     @cast_models
     def count_runs(
-        self, *, organization_id: str, request_options: Optional[RequestOptions] = None
+        self,
+        *,
+        organization_id: str,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> RunCounts:
         """
         How many runs the organization has, in all and under each outcome `GET /runs` filters by.
@@ -1685,6 +1704,12 @@ class RunsClient(BaseService):
         ----------
         organization_id : str
             The organization whose runs to read.
+
+        repository : typing.Optional[str]
+            Exact owner/repo from PRs, routing or a single target.
+
+        search : typing.Optional[str]
+            Literal text in a run title or summary.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1703,10 +1728,14 @@ class RunsClient(BaseService):
         )
         client.runs.count_runs(
             organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+            repository="repository",
+            search="search",
         )
         """
 
         Validator(str).validate(organization_id, "organization_id")
+        Validator(str).is_optional().validate(repository, "repository")
+        Validator(str).is_optional().validate(search, "search")
 
         resolved_config = self._get_resolved_config(
             self._count_runs_config, request_options
@@ -1719,6 +1748,8 @@ class RunsClient(BaseService):
                 resolved_config,
             )
             .add_query("organizationId", organization_id)
+            .add_query("repository", repository)
+            .add_query("search", search)
             .add_error(400, Error)
             .add_error(401, Error)
             .add_error(429, Error)
@@ -1762,6 +1793,8 @@ class RawRunsClient:
         limit: Optional[float] = SENTINEL,
         outcome: Optional[str] = SENTINEL,
         except_outcome: Optional[str] = SENTINEL,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[List[RunListItem]]:
         data = RunsClient.list_runs(
@@ -1775,6 +1808,8 @@ class RawRunsClient:
                         "limit": limit,
                         "outcome": outcome,
                         "except_outcome": except_outcome,
+                        "repository": repository,
+                        "search": search,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2006,11 +2041,23 @@ class RawRunsClient:
         return HttpResponse(data=data, response=self._client._last_response)
 
     def count_runs(
-        self, *, organization_id: str, request_options: Optional[RequestOptions] = None
+        self,
+        *,
+        organization_id: str,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[RunCounts]:
         data = RunsClient.count_runs(
             self._client,
             organization_id=organization_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"repository": repository, "search": search}.items()
+                    if v is not SENTINEL
+                }
+            ),
             request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
@@ -2038,6 +2085,8 @@ class AsyncRunsClient(RunsClient):
         limit: Optional[float] = SENTINEL,
         outcome: Optional[str] = SENTINEL,
         except_outcome: Optional[str] = SENTINEL,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[List[RunListItem]]:  # type: ignore[override]
         """
@@ -2059,6 +2108,12 @@ class AsyncRunsClient(RunsClient):
 
         except_outcome : typing.Optional[str]
             Only runs with none of these outcomes, comma-separated (at most 20).
+
+        repository : typing.Optional[str]
+            Exact owner/repo from PRs, routing or a single target.
+
+        search : typing.Optional[str]
+            Literal text in a run title or summary.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2086,6 +2141,8 @@ class AsyncRunsClient(RunsClient):
                 limit=8.08,
                 outcome="merged,closed",
                 except_outcome="cancelled,nothing_to_do",
+                repository="repository",
+                search="search",
             )
 
 
@@ -2101,6 +2158,8 @@ class AsyncRunsClient(RunsClient):
                         "limit": limit,
                         "outcome": outcome,
                         "except_outcome": except_outcome,
+                        "repository": repository,
+                        "search": search,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -2958,7 +3017,12 @@ class AsyncRunsClient(RunsClient):
         return to_async(super().get_runs_timeline)(id, request_options=request_options)
 
     def count_runs(
-        self, *, organization_id: str, request_options: Optional[RequestOptions] = None
+        self,
+        *,
+        organization_id: str,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> Awaitable[RunCounts]:  # type: ignore[override]
         """
         How many runs the organization has, in all and under each outcome `GET /runs` filters by.
@@ -2967,6 +3031,12 @@ class AsyncRunsClient(RunsClient):
         ----------
         organization_id : str
             The organization whose runs to read.
+
+        repository : typing.Optional[str]
+            Exact owner/repo from PRs, routing or a single target.
+
+        search : typing.Optional[str]
+            Literal text in a run title or summary.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2990,13 +3060,23 @@ class AsyncRunsClient(RunsClient):
         async def main() -> None:
             await client.runs.count_runs(
                 organization_id="9e87fed6-5634-4f62-b06c-f71f2c14463f",
+                repository="repository",
+                search="search",
             )
 
 
         asyncio.run(main())
         """
         return to_async(super().count_runs)(
-            organization_id=organization_id, request_options=request_options
+            organization_id=organization_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"repository": repository, "search": search}.items()
+                    if v is not SENTINEL
+                }
+            ),
+            request_options=request_options,
         )
 
 
@@ -3017,6 +3097,8 @@ class AsyncRawRunsClient:
         limit: Optional[float] = SENTINEL,
         outcome: Optional[str] = SENTINEL,
         except_outcome: Optional[str] = SENTINEL,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
         request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[List[RunListItem]]:
         data = await AsyncRunsClient.list_runs(
@@ -3030,6 +3112,8 @@ class AsyncRawRunsClient:
                         "limit": limit,
                         "outcome": outcome,
                         "except_outcome": except_outcome,
+                        "repository": repository,
+                        "search": search,
                     }.items()
                     if v is not SENTINEL
                 }
@@ -3265,11 +3349,23 @@ class AsyncRawRunsClient:
         return HttpResponse(data=data, response=self._client._last_response)
 
     async def count_runs(
-        self, *, organization_id: str, request_options: Optional[RequestOptions] = None
+        self,
+        *,
+        organization_id: str,
+        repository: Optional[str] = SENTINEL,
+        search: Optional[str] = SENTINEL,
+        request_options: Optional[RequestOptions] = None,
     ) -> HttpResponse[RunCounts]:
         data = await AsyncRunsClient.count_runs(
             self._client,
             organization_id=organization_id,
+            **dict[str, Any](
+                {
+                    k: v
+                    for k, v in {"repository": repository, "search": search}.items()
+                    if v is not SENTINEL
+                }
+            ),
             request_options=request_options,
         )
         return HttpResponse(data=data, response=self._client._last_response)
